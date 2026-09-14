@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LP_line_thickness — animate or set a static line thickness on selected Toon Boom Harmony READ nodes from one dialog.">
+  <title>LP_line_thickness — LP Harmony Scripts</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="badge">Toon Boom Harmony tool</span>
+      <h1>LP_line_thickness</h1>
+      <p class="lead">Animate or set a static line thickness on selected READ nodes from one dialog, without hand-linking a column.</p>
+    </div>
+  </header>
+  <nav>
+    <div class="wrap">
+      <a href="index.html">← Documentation</a>
+      <a href="#before">Before you start</a>
+      <a href="#how">How to use it</a>
+      <a href="#install">Installation</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_line_thickness">Source &amp; download</a>
+    </div>
+  </nav>
+  <main class="wrap">
+
+    <section id="overview">
+      <h2>What it does</h2>
+      <p>Animating <code>multLineArtThickness</code> by hand means creating a BEZIER column, linking it to every node, and placing keyframes yourself. <code>LP_line_thickness</code> puts the three things you actually want — animate, hold a constant value, or reset — behind three radio buttons.</p>
+      <p><img src="assets/line-thickness.gif" alt="The LP_line_thickness dialog animating line thickness on a selected drawing, with the linked BEZIER column visible in the Xsheet."></p>
+      <div class="grid">
+        <article class="card"><h3>Animate</h3><p>Creates or reuses a shared BEZIER column, writes a keyframe at the current value/frame, and linearly interpolates between existing keyframes.</p></article>
+        <article class="card"><h3>Constant</h3><p>Unlinks any column and applies one fixed thickness value to every selected node.</p></article>
+        <article class="card"><h3>Reset Values</h3><p>Restores Harmony's default thickness attributes and removes the tool's own columns where possible.</p></article>
+        <article class="card"><h3>Multi-node, groups included</h3><p>Select several READ nodes, or a GROUP — its READ nodes are found automatically.</p></article>
+      </div>
+    </section>
+
+    <section id="compat">
+      <h2>Compatibility</h2>
+      <div class="grid">
+        <article class="card"><h3>Toon Boom Harmony</h3><p>Premium — reading the selected nodes needs the node-selection scripting API, which Advanced does not expose. Also needs PySide6 in Harmony's bundled Python. Tested on 24 and 25.</p></article>
+        <article class="card"><h3>Operating system</h3><p>Developed and tested on Windows. Pure Harmony JS + Python with no OS-specific calls, so it should also run on macOS — not verified there.</p></article>
+        <article class="card"><h3>Tool version</h3><p>1.0</p></article>
+      </div>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <p>Select one or more READ nodes (or a GROUP containing them) whose line thickness you want to animate, set, or reset.</p>
+    </section>
+
+    <section id="how">
+      <h2>How to use it</h2>
+      <ol class="steps">
+        <li>Select one or more READ nodes, then run <strong>LP_line_thickness</strong>.</li>
+        <li>Choose <strong>Animate</strong> to set a value at the current frame and interpolate from existing keyframes — the column prefix/name is editable.</li>
+        <li>Or choose <strong>Constant</strong> for one fixed thickness value on every selected node.</li>
+        <li>Or choose <strong>Reset Values</strong> to restore Harmony's defaults and clean up the tool's columns.</li>
+        <li>Press <strong>Apply</strong>.</li>
+      </ol>
+    </section>
+
+    <section id="result">
+      <h2>Result</h2>
+      <p>In Animate mode, every selected node's <code>multLineArtThickness</code> is linked to one shared BEZIER column with an interpolated keyframe at the current frame. In Constant mode, the column is unlinked and a static value is set instead. Reset restores the node's default attributes (adjust pencil thickness off, normal thickness on, scale-independent zoom) and deletes the tool's columns once nothing references them. Everything runs in a single undo step.</p>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>Download the <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_line_thickness"><code>scripts/LP_line_thickness/</code></a> folder from the repository (2 files).</li>
+        <li>Copy both (<code>LP_line_thickness.js</code>, <code>LP_line_thickness.py</code>) into the same Harmony scripts folder — your global custom scripts location, or the per-user folder (<code>%APPDATA%\Toon&nbsp;Boom&nbsp;Animation\&lt;edition&gt;\&lt;NNNN&gt;-scripts</code> on Windows).</li>
+        <li>Add <code>LP_line_thickness</code> to a toolbar or menu — Harmony's Script Manager view, or the <a href="customize-toolbars.html">Customize Toolbars</a> tool from this repository.</li>
+      </ol>
+    </section>
+
+    <section id="limits">
+      <h2>Limitations &amp; troubleshooting</h2>
+      <div class="grid">
+        <article class="card"><h3>Needs PySide6</h3><p>If Harmony's Python can't import PySide6, the tool prints a message to the console instead of opening — no dialog appears.</p></article>
+        <article class="card"><h3>No READ nodes selected</h3><p>The tool warns and does nothing if the selection (including expanded groups) contains no READ node.</p></article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <table>
+        <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+        <tbody>
+          <tr><td>1.0</td><td>2026-09</td><td>First public release.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+  <footer><div class="wrap">LP Harmony Scripts · Personal tools for Toon Boom Harmony · <a href="index.html">Documentation home</a></div></footer>
+</body>
+</html>

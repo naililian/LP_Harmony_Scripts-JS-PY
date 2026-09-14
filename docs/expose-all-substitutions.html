@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LP_exposeAllSubstitutions — expose every drawing substitution of the selected READ node(s) in sequence on the Toon Boom Harmony timeline.">
+  <title>LP_exposeAllSubstitutions — LP Harmony Scripts</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="badge">Toon Boom Harmony script</span>
+      <h1>LP_exposeAllSubstitutions</h1>
+      <p class="lead">Expose every drawing substitution of the selected READ node(s) one after another on the timeline, starting from the current frame.</p>
+    </div>
+  </header>
+  <nav>
+    <div class="wrap">
+      <a href="index.html">← Documentation</a>
+      <a href="#before">Before you start</a>
+      <a href="#how">How to use it</a>
+      <a href="#install">Installation</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_exposeAllSubstitutions">Source &amp; download</a>
+    </div>
+  </nav>
+  <main class="wrap">
+
+    <section id="overview">
+      <h2>What it does</h2>
+      <p>Checking every drawing substitution in an element usually means opening the Drawing Substitutions view and clicking through them one at a time. <code>LP_exposeAllSubstitutions</code> does it in one run: it walks every drawing in the selected element's library and exposes each one on its own consecutive frame, starting at the playhead — so the whole set is laid out on the timeline at once.</p>
+      <p><img src="assets/expose-all-substitutions.gif" alt="Running LP_exposeAllSubstitutions on a selected READ node to lay out every drawing substitution on consecutive frames."></p>
+      <div class="grid">
+        <article class="card"><h3>One frame per drawing</h3><p>Drawing 1 of the element lands on the current frame, drawing 2 on the next, and so on.</p></article>
+        <article class="card"><h3>Multi-selection</h3><p>Select several READ nodes at once — each gets its own sequential run through its own drawings.</p></article>
+        <article class="card"><h3>Safe on mixed selections</h3><p>Non-READ nodes in the selection are skipped and logged, not treated as an error.</p></article>
+        <article class="card"><h3>One undo step</h3><p>The whole operation, across every selected node, undoes in a single step.</p></article>
+      </div>
+    </section>
+
+    <section id="compat">
+      <h2>Compatibility</h2>
+      <div class="grid">
+        <article class="card"><h3>Toon Boom Harmony</h3><p>Premium — reading the selected nodes needs the node-selection scripting API, which Advanced does not expose.</p></article>
+        <article class="card"><h3>Operating system</h3><p>Developed and tested on Windows. Pure Harmony JavaScript with no OS-specific calls, so it should also run on macOS — not verified there.</p></article>
+        <article class="card"><h3>Tool version</h3><p>1.0</p></article>
+      </div>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <p>Select one or more READ (drawing) nodes, and place the playhead on the frame where you want the first drawing to be exposed. Existing exposures on the frames right after that point will be overwritten.</p>
+    </section>
+
+    <section id="how">
+      <h2>How to use it</h2>
+      <ol class="steps">
+        <li>Select one or more READ nodes in the Node view.</li>
+        <li>Move the playhead to the frame where the sequence should start.</li>
+        <li>Run <strong>LP_exposeAllSubstitutions</strong> from its toolbar button or the Script Manager.</li>
+        <li>Check the Message Log for a per-node summary — how many drawings were found and which frame each one landed on.</li>
+      </ol>
+    </section>
+
+    <section id="result">
+      <h2>Result</h2>
+      <p>For each selected READ node, every drawing in its element is exposed on its own frame, in library order, starting at the playhead. If several READ nodes are selected, each one gets its own sequence starting at the same frame. Everything happens inside one undo step.</p>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>Download <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_exposeAllSubstitutions"><code>LP_exposeAllSubstitutions.js</code></a> from the repository.</li>
+        <li>Copy it into a Harmony scripts folder — your global custom scripts location, or the per-user folder (<code>%APPDATA%\Toon&nbsp;Boom&nbsp;Animation\&lt;edition&gt;\&lt;NNNN&gt;-scripts</code> on Windows).</li>
+        <li>Add it to a toolbar or menu — Harmony's Script Manager view, or the <a href="customize-toolbars.html">Customize Toolbars</a> tool from this repository.</li>
+      </ol>
+    </section>
+
+    <section id="limits">
+      <h2>Limitations &amp; troubleshooting</h2>
+      <div class="grid">
+        <article class="card"><h3>Overwrites what follows</h3><p>Frames after the playhead are overwritten with the sequence. Run it on a clean stretch of timeline, or be ready to undo.</p></article>
+        <article class="card"><h3>READ nodes only</h3><p>Other node types in the selection are ignored — check the Message Log if a node you expected to see was skipped.</p></article>
+        <article class="card"><h3>No linked column</h3><p>A READ node with no linked drawing column is skipped and logged; there is nothing to expose.</p></article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <table>
+        <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+        <tbody>
+          <tr><td>1.0</td><td>2026-09</td><td>First public release.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+  <footer><div class="wrap">LP Harmony Scripts · Personal tools for Toon Boom Harmony · <a href="index.html">Documentation home</a></div></footer>
+</body>
+</html>

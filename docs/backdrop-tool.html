@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LP_backdrop_tool — rename, recolor, or create Toon Boom Harmony backdrops from one dialog.">
+  <title>LP_backdrop_tool — LP Harmony Scripts</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="badge">Toon Boom Harmony tool</span>
+      <h1>LP_backdrop_tool</h1>
+      <p class="lead">Rename, recolor, or create backdrops from one dialog — with a shared colour picker instead of Harmony's plain colour swatch.</p>
+    </div>
+  </header>
+  <nav>
+    <div class="wrap">
+      <a href="index.html">← Documentation</a>
+      <a href="#before">Before you start</a>
+      <a href="#how">How to use it</a>
+      <a href="#install">Installation</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_backdrop_tool">Source &amp; download</a>
+    </div>
+  </nav>
+  <main class="wrap">
+
+    <section id="overview">
+      <h2>What it does</h2>
+      <p>Harmony's own backdrop controls are split across a right-click menu and a plain colour swatch. <code>LP_backdrop_tool</code> puts title, background colour, and backdrop creation in one dialog, and swaps the swatch for a proper colour picker: an editable combo of named web colours, a searchable library table, a themed Qt colour dialog, and a direct hex/RGBA field.</p>
+      <p><img src="assets/backdrop-tool.gif" alt="The LP_backdrop_tool dialog open over the Node view, recoloring and renaming selected backdrops."></p>
+      <div class="grid">
+        <article class="card"><h3>Rename</h3><p>Updates the title of every selected backdrop at once.</p></article>
+        <article class="card"><h3>Recolor</h3><p>Applies one background colour to every selected backdrop, picked with the shared colour editor.</p></article>
+        <article class="card"><h3>Create</h3><p>Draws a new backdrop around the bounding box of the currently selected nodes, with padding.</p></article>
+        <article class="card"><h3>Shared picker</h3><p>The same colour editor (<code>LP_colorpicker.py</code>) is reused by other LP tools, so backdrops and markers pick colours the same way.</p></article>
+      </div>
+    </section>
+
+    <section id="compat">
+      <h2>Compatibility</h2>
+      <div class="grid">
+        <article class="card"><h3>Toon Boom Harmony</h3><p>Premium — reading the selected nodes/backdrops needs the node-selection scripting API, which Advanced does not expose. Also needs PySide6 in Harmony's bundled Python. Tested on 24 and 25.</p></article>
+        <article class="card"><h3>Operating system</h3><p>Developed and tested on Windows. Pure Harmony JS + Python with no OS-specific calls, so it should also run on macOS — not verified there.</p></article>
+        <article class="card"><h3>Tool version</h3><p>1.0</p></article>
+      </div>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <p>To rename or recolor, select one or more backdrops in the Node view first. To create a new backdrop instead, select one or more nodes — the dialog draws a backdrop around their combined bounding box once you tick <strong>Create new backdrop from selected nodes</strong>.</p>
+    </section>
+
+    <section id="how">
+      <h2>How to use it</h2>
+      <ol class="steps">
+        <li>Select backdrops (to edit) or nodes (to create a backdrop), then run <strong>LP_backdrop_tool</strong>.</li>
+        <li>Tick <strong>Title</strong> and type a new title to rename every selected backdrop.</li>
+        <li>Tick <strong>Background Color</strong> and pick a colour — by name, from the library table, via the Qt colour dialog, or by typing hex/RGBA directly.</li>
+        <li>Or tick <strong>Create new backdrop from selected nodes</strong> to draw a new one instead of editing existing backdrops.</li>
+        <li><strong>Apply Changes</strong> commits the edit in one undo step. <strong>Reset Values</strong> restores the dialog to how it opened.</li>
+      </ol>
+    </section>
+
+    <section id="result">
+      <h2>Result</h2>
+      <p>Every selected backdrop gets the same title and/or background colour in a single undo step; or, in create mode, one new backdrop appears around the selected nodes with padding on every side. The dialog reports how many backdrops were selected and how many titles/colours actually changed.</p>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>Download the <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_backdrop_tool"><code>scripts/LP_backdrop_tool/</code></a> folder (2 files) and <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/blob/main/scripts/_shared/LP_colorpicker.py"><code>scripts/_shared/LP_colorpicker.py</code></a> from the repository.</li>
+        <li>Copy all three files (<code>LP_backdrop_tool.js</code>, <code>LP_backdrop_tool.py</code>, <code>LP_colorpicker.py</code>) into the <strong>same</strong> Harmony scripts folder — your global custom scripts location, or the per-user folder (<code>%APPDATA%\Toon&nbsp;Boom&nbsp;Animation\&lt;edition&gt;\&lt;NNNN&gt;-scripts</code> on Windows).</li>
+        <li>Add <code>LP_backdrop_tool</code> to a toolbar or menu — Harmony's Script Manager view, or the <a href="customize-toolbars.html">Customize Toolbars</a> tool from this repository.</li>
+      </ol>
+      <div class="note"><code>LP_colorpicker.py</code> lives once in <code>scripts/_shared/</code> and is reused by every LP tool that needs a colour picker, so it only has to be fixed or improved in one place.</div>
+    </section>
+
+    <section id="limits">
+      <h2>Limitations &amp; troubleshooting</h2>
+      <div class="grid">
+        <article class="card"><h3>Needs PySide6</h3><p>If Harmony's Python can't import PySide6, the tool prints a message to the console instead of opening — no dialog appears.</p></article>
+        <article class="card"><h3>Text colour is not exposed</h3><p>The underlying code can set a backdrop's title/description text colour, but the dialog does not currently expose that option.</p></article>
+        <article class="card"><h3>Create vs. edit is exclusive</h3><p>One run either creates a backdrop or edits selected ones, not both. Run it again for the other action.</p></article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <table>
+        <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+        <tbody>
+          <tr><td>1.0</td><td>2026-09</td><td>First public release.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+  <footer><div class="wrap">LP Harmony Scripts · Personal tools for Toon Boom Harmony · <a href="index.html">Documentation home</a></div></footer>
+</body>
+</html>

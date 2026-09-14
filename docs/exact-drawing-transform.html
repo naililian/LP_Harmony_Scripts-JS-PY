@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LP_exactDrawingTransform — apply an exact move/scale/rotate/skew transform to selected vector strokes in Toon Boom Harmony.">
+  <title>LP_exactDrawingTransform — LP Harmony Scripts</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="badge">Toon Boom Harmony script</span>
+      <h1>LP_exactDrawingTransform</h1>
+      <p class="lead">Move, scale, rotate or skew the selected vector strokes by an exact amount — without touching the READ node's own attributes.</p>
+    </div>
+  </header>
+  <nav>
+    <div class="wrap">
+      <a href="index.html">← Documentation</a>
+      <a href="#before">Before you start</a>
+      <a href="#how">How to use it</a>
+      <a href="#install">Installation</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_exactDrawingTransform">Source &amp; download</a>
+    </div>
+  </nav>
+  <main class="wrap">
+
+    <section id="overview">
+      <h2>What it does</h2>
+      <p>Harmony's Transform tool moves a drawing by dragging, which is fine by eye but awkward when you need an exact value — say, nudging a shape by a precise amount, or scaling it by exactly 110%. <code>LP_exactDrawingTransform</code> opens a dialog with numeric fields and bakes the transform straight into the selected strokes' point data, pivoting on the centre of the selection.</p>
+      <p><img src="assets/exact-drawing-transform.gif" alt="Selecting a vector eye shape and applying an exact scale/rotation with LP_exactDrawingTransform."></p>
+      <div class="grid">
+        <article class="card"><h3>Exact values</h3><p>Move X/Y in drawing units, Scale X/Y as a percentage, Rotation Z and Skew X/Y in degrees. Values are remembered between runs.</p></article>
+        <article class="card"><h3>Apply to All Frames</h3><p>When that Harmony selection mode is on, every drawing substitution containing the selected strokes is transformed, not just the current frame.</p></article>
+        <article class="card"><h3>Multi-node, multi-layer</h3><p>Works across several selected READ nodes at once, and across every art layer (Line Art, Colour Art, Underlay, Overlay) that actually contains selected strokes.</p></article>
+        <article class="card"><h3>Line thickness preserved</h3><p>Pencil centre-lines move with the transform, but their thickness is left untouched.</p></article>
+      </div>
+    </section>
+
+    <section id="compat">
+      <h2>Compatibility</h2>
+      <div class="grid">
+        <article class="card"><h3>Toon Boom Harmony</h3><p>Premium — scanning READ nodes for a selection across the scene needs the node-selection scripting API, which Advanced does not expose. 24 and later.</p></article>
+        <article class="card"><h3>Operating system</h3><p>Developed and tested on Windows. Pure Harmony JavaScript with no OS-specific calls, so it should also run on macOS — not verified there.</p></article>
+        <article class="card"><h3>Tool version</h3><p>1.0</p></article>
+      </div>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <p>In Camera or Drawing view, select the vector artwork you want to transform with the Select tool. The transform pivots on the centre of whatever is selected, so select exactly the strokes you want to move together.</p>
+    </section>
+
+    <section id="how">
+      <h2>How to use it</h2>
+      <ol class="steps">
+        <li>Select vector artwork with the Select tool (Camera or Drawing view).</li>
+        <li>Run <strong>LP_exactDrawingTransform</strong> from its toolbar button or the Script Manager.</li>
+        <li>Enter Move X/Y, Scale X/Y, Rotation Z and/or Skew X/Y. Scale is a percentage — 110 means +10%, 90 means −10%.</li>
+        <li>Press <strong>Apply</strong>. The dialog title shows how many drawings, READ nodes and art layers are about to be affected.</li>
+      </ol>
+    </section>
+
+    <section id="result">
+      <h2>Result</h2>
+      <p>The selected strokes' point data is transformed in place around the shared centre of the whole selection, in a single undo step. The stroke selection is restored afterwards so you can immediately re-run the script to keep adjusting. The READ node's own position/scale/rotation attributes are never touched.</p>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>Download <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_exactDrawingTransform"><code>LP_exactDrawingTransform.js</code></a> from the repository.</li>
+        <li>Copy it into a Harmony scripts folder — your global custom scripts location, or the per-user folder (<code>%APPDATA%\Toon&nbsp;Boom&nbsp;Animation\&lt;edition&gt;\&lt;NNNN&gt;-scripts</code> on Windows).</li>
+        <li>Add it to a toolbar or menu — Harmony's Script Manager view, or the <a href="customize-toolbars.html">Customize Toolbars</a> tool from this repository.</li>
+      </ol>
+    </section>
+
+    <section id="limits">
+      <h2>Limitations &amp; troubleshooting</h2>
+      <div class="grid">
+        <article class="card"><h3>Vector artwork only</h3><p>Bitmap layers have no stroke data to transform. The script needs an active vector drawing selection.</p></article>
+        <article class="card"><h3>2D only</h3><p>Vector points are 2D, so there is no Z translation — only X/Y move, scale, rotation and skew.</p></article>
+        <article class="card"><h3>"Nothing selected" message</h3><p>If Harmony reports no active vector drawing or no selected strokes, reselect with the Select tool and run the script again.</p></article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <table>
+        <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+        <tbody>
+          <tr><td>1.0</td><td>2026-09</td><td>First public release.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+  <footer><div class="wrap">LP Harmony Scripts · Personal tools for Toon Boom Harmony · <a href="index.html">Documentation home</a></div></footer>
+</body>
+</html>
