@@ -10,17 +10,17 @@
  * covered by the in-Harmony smoke checklist in docs/toolbars/.
  *
  *   ctx = {
- *     scriptsDir     : "<packageFolder>/scripts",   // builds launch commands
- *     harmonyVersion : 25,                            // optional, informational
- *     hasIcon        : function (name)     { ... },   // optional -> ICON_MISSING warnings
- *     hasScript      : function (basename) { ... }    // optional -> SCRIPT_NOT_BUNDLED warnings
+ *     scriptsDir     : "<packageFolder>/scripts",            // fallback folder
+ *     harmonyVersion : 25,                                   // optional, informational
+ *     hasIcon        : function (name)              { ... }, // optional -> ICON_MISSING warnings
+ *     hasScript      : function (basename)          { ... }, // optional -> SCRIPT_NOT_BUNDLED warnings
+ *     resolveScript  : function (basename)          { ... }, // optional -> live script full path
+ *     resolveIcon    : function (name, scriptBase)  { ... }  // optional -> live icon path or bare name
  *   }
  *
  * Buttons / menu items / shortcuts for script items carry the Harmony launch
  * command string directly ("<Func> in <path>.js") — the pattern proven by
- * harmony/packages/LP_Deformer_Tool/configure.js and My_Tools. addAction is also
- * emitted (named entry) but nothing depends on referencing it by id. Only the
- * title button, which has a real onTrigger, is wired by action id.
+ * harmony/packages/My_Tools/configure.js and Asset_Timer_App/configure.js.
  *
  * @author Lilian Penzo
  */
@@ -70,19 +70,33 @@
     return copy;
   }
 
-  function launchCommand(item, scriptsDir) {
+  function launchCommand(item, scriptsDir, ctx) {
     var entry = item.entry || item.script;
+    if (ctx && typeof ctx.resolveScript === "function") {
+      var fullPath = ctx.resolveScript(item.script);
+      if (fullPath) {
+        return entry + " in " + fullPath;
+      }
+    }
     return entry + " in " + scriptsDir + "/" + item.script + ".js";
   }
 
   /**
-   * The house convention: an icon in script-icons/ named after the script (which
-   * is also its main function name), e.g. LP_use_drawing_pivot.png. The builder
-   * copies these into the package icons/ folder. Returns the filename that
-   * exists, or ".png" on faith when ctx can't probe.
+   * The house convention: an icon in script-icons/ or package icons/ named after
+   * the script (which is also its main function name), e.g.
+   * LP_use_drawing_pivot.png. Returns the resolved path/filename when found.
    */
   function conventionIcon(basename, ctx) {
     var candidates = [basename + ".png", basename + ".svg"];
+    if (ctx && typeof ctx.resolveIcon === "function") {
+      for (var r = 0; r < candidates.length; r += 1) {
+        var resolved = ctx.resolveIcon(candidates[r], basename);
+        if (resolved) {
+          return resolved;
+        }
+      }
+      return null;
+    }
     if (!ctx || !ctx.hasIcon) {
       return candidates[0];
     }
@@ -100,9 +114,22 @@
     }
   }
 
+  function resolveExplicitIcon(name, scriptBase, ctx, warnings, owner) {
+    if (ctx && typeof ctx.resolveIcon === "function") {
+      var resolved = ctx.resolveIcon(name, scriptBase);
+      if (resolved) {
+        return resolved;
+      }
+      warnings.push("ICON_MISSING: '" + name + "' for " + owner + " (button shows no icon)");
+      return name;
+    }
+    warnIconMissing(ctx, name, warnings, owner);
+    return name;
+  }
+
   function warnScriptMissing(ctx, script, warnings) {
     if (ctx && ctx.hasScript && !ctx.hasScript(script)) {
-      warnings.push("SCRIPT_NOT_BUNDLED: '" + script + ".js' not found in scripts/");
+      warnings.push("SCRIPT_NOT_BUNDLED: '" + script + ".js' not found in script folders or scripts/");
     }
   }
 
@@ -232,8 +259,7 @@
     // An explicit titleButton.icon wins; otherwise a badge SVG is generated.
     var icon;
     if (spec.icon) {
-      icon = spec.icon;
-      warnIconMissing(ctx, icon, warnings, "titleButton");
+      icon = resolveExplicitIcon(spec.icon, null, ctx, warnings, "titleButton");
     } else {
       icon = "_title-" + tbSlug + ".svg";
       plan.generatedIcons.push({
@@ -271,7 +297,7 @@
     var name = uniqueName(slug(label));
     var actionId = mintId("action", tbSlug, name);
     var shortcutId = mintId("shortcut", tbSlug, name);
-    var launch = launchCommand(item, scriptsDir);
+    var launch = launchCommand(item, scriptsDir, ctx);
     var suggested = item.shortcut ? " (suggested key: " + item.shortcut + ")" : "";
     var longDesc = "Run: " + item.script + suggested;
 
@@ -279,8 +305,7 @@
 
     var icon;
     if (item.icon) {
-      icon = item.icon;
-      warnIconMissing(ctx, icon, warnings, item.script);
+      icon = resolveExplicitIcon(item.icon, item.script, ctx, warnings, item.script);
     } else {
       var found = conventionIcon(item.script, ctx);
       if (found) {
@@ -350,20 +375,24 @@
       var childLabel = child.label || child.script;
       var childName = uniqueName(slug(subName + "_" + childLabel));
       var actionId = mintId("action", tbSlug, childName);
+      var launch = launchCommand(child, scriptsDir, ctx);
       warnScriptMissing(ctx, child.script, warnings);
+      var childIcon = child.icon
+        ? resolveExplicitIcon(child.icon, child.script, ctx, warnings, child.script)
+        : (conventionIcon(child.script, ctx) || (child.script + ".png"));
       plan.actions.push({
         id: actionId,
         text: childLabel,
-        icon: child.icon || conventionIcon(child.script, ctx) || (child.script + ".png"),
+        icon: childIcon,
         longDesc: "Run: " + child.script,
         kind: "launch",
-        launch: launchCommand(child, scriptsDir)
+        launch: launch
       });
       plan.menuItems.push({
         targetMenuId: subId,
         id: mintId("menuitem", tbSlug, childName),
         text: childLabel,
-        action: launchCommand(child, scriptsDir)
+        action: launch
       });
     }
   }

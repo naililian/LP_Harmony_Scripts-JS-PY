@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lp.pipeline/specs/customize-toolbars-toolbar.schema.json",
   "title": "Customize_Toolbars toolbar config",
-  "description": "One toolbars/<id>.json file = one Harmony toolbar + its Windows-menu group + assignable shortcuts.",
+  "description": "One toolbars/<id>.json file = one Harmony toolbar + its optional menu group + assignable shortcuts.",
   "type": "object",
   "required": ["id", "title"],
   "additionalProperties": false,
@@ -56,7 +56,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "icon": { "type": "string", "description": "File in icons/. Default <id>.svg." },
+        "icon": { "type": "string", "description": "File in icons/ or script-icons/. Default <id>.svg." },
         "tooltip": { "type": "string" },
         "onClick": {
           "type": "string",
@@ -79,10 +79,10 @@
       "additionalProperties": false,
       "properties": {
         "type": { "const": "script" },
-        "script": { "type": "string", "minLength": 1, "description": "basename of the .js in scripts/" },
+        "script": { "type": "string", "minLength": 1, "description": "basename of the .js script in global scripts or a package" },
         "entry": { "type": "string", "description": "function to launch; default = script basename" },
         "label": { "type": "string", "description": "button/menu text; default = script basename" },
-        "icon": { "type": "string", "description": "file in icons/; default <script>.png" },
+        "icon": { "type": "string", "description": "icon filename in script-icons/ or icons/; default <script>.png" },
         "shortcut": {
           "type": "string",
           "description": "Suggested key, surfaced in the shortcut description. Harmony assigns the actual key in Preferences."
@@ -93,7 +93,7 @@
         "companions": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Extra file globs bundled into scripts/ by customize_toolbars_builder (ignored by the engine at runtime)."
+          "description": "Extra file globs bundled when exporting a standalone .zip (ignored at runtime)."
         }
       }
     },

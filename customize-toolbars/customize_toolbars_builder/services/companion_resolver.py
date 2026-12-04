@@ -13,6 +13,7 @@ Pure stdlib. No Qt.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def _dedupe(paths) -> list[Path]:
     seen: set[str] = set()
     out: list[Path] = []
     for p in paths:
-        key = str(p.resolve()).lower()
+        key = os.path.normcase(os.path.abspath(p))
         if key not in seen:
             seen.add(key)
             out.append(p)

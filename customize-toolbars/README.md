@@ -41,10 +41,15 @@ To change it later: **File ▸ Edit an installed toolbar package…**, edit, the
 
 ## What ends up in Harmony
 
-One package folder (`Customize_Toolbars/`) in
-`%APPDATA%\Toon Boom Animation\<edition>\<NNNN>-scripts\packages\`, containing a
-small engine, your `toolbars/*.json`, and copies of the scripts + icons it uses —
-self-contained.
+The builder installs a `Customize_Toolbars/` package with the engine, toolbar
+definitions and generated badges. Harmony loads scripts and icons from
+`TOONBOOM_GLOBAL_SCRIPT_LOCATION` and `TB_EXTERNAL_SCRIPT_PACKAGES_FOLDER`.
+
+The install dialog prioritizes the configured package folders and also lists
+detected Harmony versions in AppData. Use **Export .zip** to include the
+selected scripts, icons and companions in a package you can share or install
+manually. This also works for scripts added from a custom folder outside
+Harmony's configured script locations.
 
 ## Layout
 

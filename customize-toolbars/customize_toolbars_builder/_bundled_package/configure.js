@@ -2,11 +2,9 @@
  * Customize_Toolbars — package entry point.
  *
  * Declarative Harmony toolbars: drop a file in toolbars/ (JSON or JS) and get a
- * full toolbar + assignable shortcuts + a Windows-menu group, with no
- * boilerplate. Schema: engine/toolbar.schema.json. Docs: docs/toolbars/.
- *
- * Generated and edited by tools/lp_toolbar_builder (PySide6). Safe to hand-edit
- * the toolbars/*.json files; run "Regenerate" in the builder to refresh engine/.
+ * full toolbar + assignable shortcuts + an optional menu group, resolving
+ * scripts directly from TOONBOOM_GLOBAL_SCRIPT_LOCATION and installed packages
+ * (with bundled scripts/ fallback for standalone exports).
  *
  * @author Lilian Penzo
  */

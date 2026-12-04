@@ -62,8 +62,7 @@ QPushButton:pressed, QToolButton:pressed { background-color: #182238; }
 QPushButton:disabled, QToolButton:disabled { color: #5b678a; background-color: #141d31; border-color: #212c46; }
 QPushButton[accent="true"], QToolButton[accent="true"] { background-color: #2f5bd0; border-color: #3f6ce0; color: #eef3ff; }
 QPushButton[accent="true"]:hover, QToolButton[accent="true"]:hover { background-color: #366ae6; }
-QToolButton::menu-button { border: none; width: 16px; border-top-right-radius: 7px; border-bottom-right-radius: 7px; }
-QToolButton::menu-arrow { image: none; }
+QToolButton::menu-button { border-left: 1px solid #5580f0; width: 22px; border-top-right-radius: 7px; border-bottom-right-radius: 7px; }
 
 QMenuBar { background: #0b1326; }
 QMenuBar::item:selected { background: #1e2942; }

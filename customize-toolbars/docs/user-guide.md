@@ -56,15 +56,13 @@ run.bat
 
 ### 3.1 Scripts (left)
 
-- **Source folders** — where your launcher `.js` files live. `Add folder…` to add
-  another (e.g. scripts from another production).
-- **filter** — type to narrow the list.
-- **hide non-launchers** — hides `.js` files that are *helpers* (no top-level
-  function to launch), e.g. `my_tool_helpers.js`.
-- Each script shows its real icon (if one exists in a `script-icons/` folder next
-  to it) plus tags: `no-icon`, `env-only` (see §7).
-- Select one or more (Ctrl/Shift) → **Add to toolbar ▶** (or double-click). They
-  go into the currently selected toolbar.
+- **Source folders** are populated from `TOONBOOM_GLOBAL_SCRIPT_LOCATION` and
+  `TB_EXTERNAL_SCRIPT_PACKAGES_FOLDER`. Use **Add folder** to browse other scripts.
+- **filter** narrows the list. **hide non-launchers** hides helper scripts.
+- The builder shows icons from `script-icons/` or package `icons/` and labels
+  package scripts with `pkg:<Name>`.
+- Select one or more scripts and click **Add to toolbar**. You can also
+  double-click a script to add it.
 
 ### 3.2 Toolbars (centre)
 
@@ -202,20 +200,21 @@ The engine prefers the `.js` if both exist.
 Customize_Toolbars/
   configure.js          # what Harmony runs
   tbpackage.json        # metadata
-  engine/               # the engine — don't edit
-  toolbars/<id>.json    # one per toolbar
-  scripts/              # copies of the .js + companions (self-contained)
-  icons/                # script icons + generated badges (_title-*, _mono-*)
+  engine/               # the engine
+  toolbars/<id>.json    # one file per toolbar
+  icons/                # generated title badges and monograms
 ```
 
-Installs into:
-- `%APPDATA%\Toon Boom Animation\<edition>\<NNNN>-scripts\packages\`
-  (one per version: `2400` = Harmony 24, `2500` = Harmony 25, …)
-- or the folder named by `TB_EXTERNAL_SCRIPT_PACKAGES_FOLDER`.
+Normal builds use scripts and icons from the Harmony script locations at
+startup. **Export .zip** and the CLI's `--bundle` option also include copies
+of the scripts, companions and icons. Use a bundled package for scripts
+outside Harmony's configured script locations.
 
-`run.bat locations` lists the ones it detects.
+The install dialog prioritizes `TB_EXTERNAL_SCRIPT_PACKAGES_FOLDER` and
+`TOONBOOM_GLOBAL_SCRIPT_LOCATION\packages`. It also lists detected packages
+folders at `%APPDATA%\Toon Boom Animation\<edition>\<NNNN>-scripts\packages\`.
 
----
+`run.bat locations` lists the folders it detects.
 
 ## 7. Limits & things to know
 
@@ -240,7 +239,7 @@ Installs into:
 
 ```
 run.bat build <project.lptb.json> [options]
-run.bat scan <folder> [--recursive]
+run.bat scan [<folder> ...] [--recursive]
 run.bat locations
 ```
 
@@ -250,11 +249,12 @@ run.bat locations
 |---|---|
 | `--out DIR` | Where to write the package (default `dist`). |
 | `--install DIR` | Copy into that `packages/` folder. **Repeatable** (`--install A --install B`) for several versions. |
-| `--zip FILE` | Also produce a `.zip`. |
+| `--zip FILE` | Export a bundled `.zip` with scripts and icons. |
+| `--bundle` | Include scripts and icons in the output folder. |
 | `--harmony N` | Target Harmony major version (only affects `.js` configs using `build(ctx)`). |
 | `--force` | Build even with config errors. |
 
-**`scan`** — lists the launcher scripts in a folder with their kind
+**`scan`** — lists launcher scripts in the given folders, or in the configured Harmony folders when no folder is given. It shows their kind
 (`file_fallback` / `env_only` / `plain`), whether they have a `.py` / `.ui` /
 icon, and the files they reference.
 

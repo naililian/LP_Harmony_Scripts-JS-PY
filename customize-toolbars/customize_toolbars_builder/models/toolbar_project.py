@@ -12,6 +12,7 @@ Pure stdlib; jsonschema is optional (validate() is a no-op without it).
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -51,7 +52,7 @@ class ToolbarProject:
         roots = []
         for raw in data.get("sourceRoots", []):
             p = Path(raw)
-            roots.append(p if p.is_absolute() else (path.parent / p).resolve())
+            roots.append(p if p.is_absolute() else Path(os.path.abspath(path.parent / p)))
         return cls(
             package_name=pkg.get("name", "Customize_Toolbars"),
             version=pkg.get("version", "0.1.0"),

@@ -1,4 +1,7 @@
-from customize_toolbars_builder.models.harmony_locations import discover_locations
+from customize_toolbars_builder.models.harmony_locations import (
+    discover_locations,
+    discover_script_roots,
+)
 
 
 def test_discovers_roaming_scripts_folders(fake_appdata):
@@ -62,3 +65,24 @@ def test_dedupes(tmp_path):
     (tmp_path / "harmony" / "packages").mkdir(parents=True)
     locs = discover_locations(appdata=None, env=env, repo_root=tmp_path)
     assert len(locs) == 1  # same path via env + repo -> one entry
+    assert locs[0].kind == "env"
+
+
+def test_env_locations_ordered_before_roaming(fake_appdata, tmp_path):
+    env = {
+        "TB_EXTERNAL_SCRIPT_PACKAGES_FOLDER": str(tmp_path / "ext_packages"),
+        "TOONBOOM_GLOBAL_SCRIPT_LOCATION": str(tmp_path / "global_scripts"),
+    }
+    locs = discover_locations(appdata=fake_appdata, env=env)
+    assert locs[0].kind == "env"
+    assert locs[1].kind == "global"
+    assert all(l.kind == "roaming" for l in locs[2:])
+
+
+def test_discover_script_roots_uses_env_and_never_roaming(tmp_path):
+    env = {
+        "TOONBOOM_GLOBAL_SCRIPT_LOCATION": str(tmp_path / "harmony"),
+        "TB_EXTERNAL_SCRIPT_PACKAGES_FOLDER": str(tmp_path / "harmony" / "packages"),
+    }
+    roots = discover_script_roots(env=env, repo_root=tmp_path)
+    assert roots == [tmp_path / "harmony", tmp_path / "harmony" / "packages"]

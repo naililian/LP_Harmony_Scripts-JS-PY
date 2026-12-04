@@ -4,11 +4,12 @@ Default action is the GUI (that's what a double-click on the .bat wants). The
 CLI runs only for an explicit ``build`` / ``scan`` / ``locations`` (or ``-h``).
 """
 
+import os
 import sys
 from pathlib import Path
 
 # allow running as a bare path (python tools/customize_toolbars_builder) too
-_TOOLS = Path(__file__).resolve().parent.parent
+_TOOLS = Path(os.path.abspath(__file__)).parent.parent
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 

@@ -24,7 +24,7 @@ ENGINE_FILES = (
     "toolbar.schema.json",
 )
 
-_PKG_ROOT = Path(__file__).resolve().parents[1]  # tools/customize_toolbars_builder/
+_PKG_ROOT = Path(os.path.abspath(__file__)).parents[1]  # tools/customize_toolbars_builder/
 
 
 def _looks_like_engine(path: Path) -> bool:

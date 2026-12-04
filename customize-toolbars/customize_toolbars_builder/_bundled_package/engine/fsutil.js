@@ -2,8 +2,8 @@
  * Customize_Toolbars — engine/fsutil.js
  *
  * The small amount of filesystem access the engine needs at bootstrap: list the
- * toolbars/ folder, read a config file, probe for an icon/script. Kept in one
- * place so plan.js can stay pure.
+ * toolbars/ and package folders, read a config file, probe for an icon/script.
+ * Kept in one place so plan.js can stay pure.
  *
  * @author Lilian Penzo
  */
@@ -29,8 +29,33 @@ function listFiles(folder, filters) {
   return dir.entryList();
 }
 
+/** Subdirectory basenames in `folder` (excluding "." and ".."). */
+function listDirs(folder) {
+  var dir = new QDir(folder);
+  if (!dir.exists()) {
+    return [];
+  }
+  dir.setFilter(QDir.Dirs | QDir.NoDotAndDotDot);
+  return dir.entryList();
+}
+
 function exists(path) {
   return new QFileInfo(path).exists();
+}
+
+function isDir(path) {
+  var info = new QFileInfo(path);
+  return info.exists() && info.isDir();
+}
+
+function getenv(name) {
+  try {
+    if (typeof System !== "undefined" && System.getenv) {
+      var val = System.getenv(name);
+      return val ? String(val) : "";
+    }
+  } catch (err) {}
+  return "";
 }
 
 /** Read a UTF-8 text file, "" on any failure. */
@@ -86,7 +111,10 @@ function parseJsonc(text, sourceLabel) {
 exports.normalizePath = normalizePath;
 exports.join = join;
 exports.listFiles = listFiles;
+exports.listDirs = listDirs;
 exports.exists = exists;
+exports.isDir = isDir;
+exports.getenv = getenv;
 exports.readText = readText;
 exports.writeText = writeText;
 exports.parseJsonc = parseJsonc;

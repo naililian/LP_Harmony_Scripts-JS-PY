@@ -5,11 +5,21 @@ Pure stdlib. No Qt.
 
 from __future__ import annotations
 
+import os
 import shutil
+import stat
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+
+def _rmtree(path: Path) -> None:
+    def _onerror(func, p, _exc_info):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+
+    shutil.rmtree(path, onerror=_onerror)
 
 
 @dataclass
@@ -30,7 +40,7 @@ def install(package_dir: str | Path, packages_folder: str | Path, overwrite: boo
     if replaced:
         if not overwrite:
             raise FileExistsError(str(dst))
-        shutil.rmtree(dst)
+        _rmtree(dst)
     shutil.copytree(package_dir, dst)
     return InstallResult(destination=dst, replaced_existing=replaced)
 
@@ -46,7 +56,7 @@ def uninstall(packages_folder: str | Path, package_name: str) -> bool:
         return False
     if not (target / "configure.js").is_file():
         raise ValueError("refusing to delete (not a package folder): " + str(target))
-    shutil.rmtree(target)
+    _rmtree(target)
     return True
 
 

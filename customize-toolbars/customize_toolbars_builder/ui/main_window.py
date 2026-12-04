@@ -8,6 +8,7 @@ sets are small.
 
 from __future__ import annotations
 
+import os
 import tempfile
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from PySide6.QtWidgets import (
     QSplitter, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from ..models.harmony_locations import discover_locations
+from ..models.harmony_locations import discover_locations, discover_script_roots
 from ..models.script_index import ScriptInfo, scan_scripts
 from ..models.toolbar_project import ToolbarProject, slugify
 from ..services import icon_badges, installer, package_writer, planner
@@ -30,7 +31,7 @@ _ITEM_ROLE = Qt.UserRole + 1
 
 
 def _repo_root() -> Path | None:
-    for parent in Path(__file__).resolve().parents:
+    for parent in Path(os.path.abspath(__file__)).parents:
         if (parent / "harmony" / "packages").is_dir():
             return parent
     return None
@@ -55,9 +56,7 @@ class MainWindow(QMainWindow):
         if project_path:
             self._load_project(Path(project_path))
         else:
-            repo = _repo_root()
-            if repo:
-                self.project.source_roots = [repo / "harmony"]
+            self.project.source_roots = discover_script_roots(repo_root=_repo_root())
             self._reload_scripts()
             self._refresh_toolbars()
 
@@ -72,6 +71,8 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         self._act("Save project", m, self._save_project, "Ctrl+S")
         self._act("Save project as…", m, self._save_project_as)
+        m.addSeparator()
+        self._act("Uninstall from Harmony…", m, self._uninstall)
 
     def _act(self, text, menu, slot, shortcut=None) -> QAction:
         a = QAction(text, self)
@@ -103,11 +104,17 @@ class MainWindow(QMainWindow):
         footer.addWidget(self.mode_label)
         footer.addStretch(1)
 
+        self.uninstall_btn = QPushButton("Uninstall…")
+        self.uninstall_btn.setMinimumHeight(30)
+        self.uninstall_btn.setToolTip("Remove Customize_Toolbars from selected Harmony folders (e.g. AppData Roaming)")
+        self.uninstall_btn.clicked.connect(self._uninstall)
+        footer.addWidget(self.uninstall_btn)
+
         self.build_btn = QToolButton()
         self.build_btn.setProperty("accent", "true")
         self.build_btn.setPopupMode(QToolButton.MenuButtonPopup)
         self.build_btn.setToolButtonStyle(Qt.ToolButtonTextOnly)
-        self.build_btn.setMinimumWidth(190)
+        self.build_btn.setMinimumWidth(200)
         self.build_btn.setMinimumHeight(30)
         self._primary_action = QAction("Build…", self)
         self.build_btn.setDefaultAction(self._primary_action)
@@ -175,7 +182,11 @@ class MainWindow(QMainWindow):
         self.roots_list.clear()
         for r in self.project.source_roots:
             self.roots_list.addItem(str(r))
-        infos = scan_scripts(self.project.source_roots) if self.project.source_roots else []
+        infos = (
+            scan_scripts(self.project.source_roots, exclude_packages=(self.project.package_name,))
+            if self.project.source_roots
+            else []
+        )
         self.script_index = {i.name: i for i in infos}
         self._populate_scripts()
 
@@ -184,10 +195,10 @@ class MainWindow(QMainWindow):
         for info in sorted(self.script_index.values(), key=lambda i: i.name.lower()):
             launcher = info.launcher_kind in ("file_fallback", "env_only", "plain", "require_run")
             tags = []
+            if info.package_name:
+                tags.append("pkg:" + info.package_name)
             if not info.icon:
                 tags.append("no-icon")
-            if info.launcher_kind == "env_only":
-                tags.append("env-only")
             if not launcher:
                 tags.append(info.launcher_kind)
             label = info.name + ("   " + " · ".join(tags) if tags else "")
@@ -379,13 +390,14 @@ class MainWindow(QMainWindow):
             return None
         script = item.get("script")
         explicit = item.get("icon")
+        info = self.script_index.get(script)
         if explicit:
-            for root in self.project.source_roots:
-                for sub in ("script-icons", "icons"):
-                    p = Path(root) / sub / explicit
+            candidates = ([info.root] if info else []) + [Path(r) for r in self.project.source_roots]
+            for base in candidates:
+                for sub in ("script-icons", "icons", ""):
+                    p = (base / sub / explicit) if sub else (base / explicit)
                     if p.is_file():
                         return QIcon(str(p))
-        info = self.script_index.get(script)
         if info is not None and info.icon is not None:
             return QIcon(str(info.icon))
         if (toolbar or {}).get("iconFallback") == "none":
@@ -570,8 +582,7 @@ class MainWindow(QMainWindow):
             if info is None:
                 warns.append("%s: not found in source roots" % it)
             elif info.launcher_kind == "env_only":
-                warns.append("%s: reads TOONBOOM_GLOBAL_SCRIPT_LOCATION directly — "
-                             "not portable without that env var / a shim" % it)
+                warns.append("%s: uses TOONBOOM_GLOBAL_SCRIPT_LOCATION (fine live; needs env var if exported as .zip)" % it)
         if warns:
             lines.append("")
             lines += ["! " + w for w in warns]
@@ -587,9 +598,7 @@ class MainWindow(QMainWindow):
 
     def _new_project(self) -> None:
         self.project = ToolbarProject()
-        repo = _repo_root()
-        if repo:
-            self.project.source_roots = [repo / "harmony"]
+        self.project.source_roots = discover_script_roots(repo_root=_repo_root())
         self.project_path = None
         self._editing_installed = None
         self.setWindowTitle("Customize Toolbars Builder")
@@ -626,9 +635,8 @@ class MainWindow(QMainWindow):
         # folder is <packages_dir>/<PackageName> — remember the packages_dir
         self._editing_installed = folder.parent
         self.setWindowTitle("Customize Toolbars Builder — editing %s" % folder.name)
-        repo = _repo_root()
-        if repo and not self.project.source_roots:
-            self.project.source_roots = [repo / "harmony"]
+        if not self.project.source_roots:
+            self.project.source_roots = discover_script_roots(repo_root=_repo_root())
         self._reload_scripts()
         self._refresh_toolbars()
         self._update_primary_button()
@@ -686,12 +694,12 @@ class MainWindow(QMainWindow):
         except (RuntimeError, TypeError):
             pass
         if self._editing_installed is not None:
-            self._primary_action.setText("Save changes to Harmony")
+            self._primary_action.setText("Save changes to Harmony  ▾")
             self._primary_action.setToolTip("Rebuild and reinstall over " + str(self._editing_installed))
             self._primary_action.triggered.connect(self._save_to_installed)
             self.mode_label.setText("● editing installed package")
         else:
-            self._primary_action.setText("Build && install…")
+            self._primary_action.setText("Build && install…  ▾")
             self._primary_action.setToolTip("")
             self._primary_action.triggered.connect(lambda: self._build(mode="install"))
             self.mode_label.setText("")
@@ -710,10 +718,15 @@ class MainWindow(QMainWindow):
         if not self.project.toolbars:
             QMessageBox.information(self, "Nothing to save", "The package has no toolbars.")
             return
-        report = self._run_build(Path(tempfile.mkdtemp()))
-        if not report:
-            return
-        res = installer.install(report.package_dir, target)
+        tmp_dir = Path(tempfile.mkdtemp())
+        try:
+            report = self._run_build(tmp_dir)
+            if not report:
+                return
+            res = installer.install(report.package_dir, target)
+            report.package_dir = res.destination
+        finally:
+            package_writer._rmtree(tmp_dir)
         _show_report(self, report,
                      "Saved to %s\nRestart Harmony to see the changes." % res.destination)
         self.statusBar().showMessage("Saved to " + str(target), 6000)
@@ -741,25 +754,38 @@ class MainWindow(QMainWindow):
             f, _ = QFileDialog.getSaveFileName(self, "Export zip", self.project.package_name + ".zip", "Zip (*.zip)")
             if not f:
                 return
-            report = self._run_build(Path(tempfile.mkdtemp()))
-            if report:
-                archive = installer.make_zip(report.package_dir, Path(f))
-                _show_report(self, report, "Exported to " + str(archive))
-                self.statusBar().showMessage("Exported " + Path(f).name, 6000)
+            tmp_dir = Path(tempfile.mkdtemp())
+            try:
+                report = self._run_build(tmp_dir, bundle_scripts=True)
+                if report:
+                    archive = installer.make_zip(report.package_dir, Path(f))
+                    report.package_dir = archive
+                    _show_report(self, report, "Exported standalone bundle to " + str(archive))
+                    self.statusBar().showMessage("Exported " + Path(f).name, 6000)
+            finally:
+                package_writer._rmtree(tmp_dir)
         elif mode == "install":
             targets = _pick_locations(self)
             if not targets:
                 return
-            report = self._run_build(Path(tempfile.mkdtemp()))
-            if not report:
-                return
-            done = []
-            for t in targets:
-                try:
-                    res = installer.install(report.package_dir, t)
-                    done.append(str(res.destination))
-                except Exception as e:
-                    done.append("FAILED %s — %s" % (t, e))
+            tmp_dir = Path(tempfile.mkdtemp())
+            try:
+                report = self._run_build(tmp_dir, bundle_scripts=False)
+                if not report:
+                    return
+                done = []
+                last_dst = None
+                for t in targets:
+                    try:
+                        res = installer.install(report.package_dir, t)
+                        last_dst = res.destination
+                        done.append(str(res.destination))
+                    except Exception as e:
+                        done.append("FAILED %s — %s" % (t, e))
+                if last_dst is not None and len(targets) == 1:
+                    report.package_dir = last_dst
+            finally:
+                package_writer._rmtree(tmp_dir)
             _show_report(
                 self, report,
                 "Installed to %d location(s):\n  %s\n\nRestart Harmony to load the toolbars."
@@ -767,11 +793,13 @@ class MainWindow(QMainWindow):
             )
             self.statusBar().showMessage("Installed to %d location(s)" % len(done), 6000)
 
-    def _run_build(self, out: Path):
+    def _run_build(self, out: Path, bundle_scripts: bool = False):
         """Write the package; return the WriteReport (or None on failure).
         Caller is responsible for showing it — keeps this testable."""
         try:
-            return package_writer.write_package(self.project, out, script_index=self.script_index)
+            return package_writer.write_package(
+                self.project, out, script_index=self.script_index, bundle_scripts=bundle_scripts
+            )
         except Exception as e:
             QMessageBox.critical(self, "Build failed", str(e))
             return None
@@ -927,14 +955,16 @@ def _show_report(parent, report, extra: str = "") -> None:
 
 
 def _pick_locations(parent) -> list[Path]:
-    """Multi-select: a machine can have several Harmony versions, each with its
-    own roaming packages/ folder."""
+    """Multi-select: prefers external/global package folders over AppData Roaming."""
     repo = _repo_root()
     locs = discover_locations(repo_root=repo)
     dlg = QDialog(parent)
-    dlg.setWindowTitle("Install to which Toon Boom version(s)?")
+    dlg.setWindowTitle("Install to which packages folder(s)?")
     v = QVBoxLayout(dlg)
-    v.addWidget(QLabel("Tick every Harmony version's packages folder to install into:"))
+    v.addWidget(QLabel("Tick the Harmony packages folder(s) to install into:"))
+
+    custom_locs = [loc for loc in locs if loc.writable and loc.kind in ("env", "global", "repo")]
+    default_custom = custom_locs[0].path if custom_locs else None
 
     boxes: list[QCheckBox] = []
     for loc in locs:
@@ -944,7 +974,10 @@ def _pick_locations(parent) -> list[Path]:
         cb = QCheckBox("%s\n%s%s" % (loc.label, loc.path, state))
         cb.setEnabled(loc.writable)
         cb.setProperty("path", str(loc.path))
-        if loc.writable and loc.kind == "roaming":
+        if default_custom is not None:
+            if loc.path == default_custom:
+                cb.setChecked(True)
+        elif loc.writable and loc.kind == "roaming":
             cb.setChecked(True)
         v.addWidget(cb)
         boxes.append(cb)
