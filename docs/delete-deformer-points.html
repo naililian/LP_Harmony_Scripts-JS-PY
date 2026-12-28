@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="LP_delete_deformer_points — delete points from a Toon Boom Harmony deformation curve, with the chain reconnected and the curve refitted.">
+  <title>LP_delete_deformer_points — LP Harmony Scripts</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="badge">Toon Boom Harmony script</span>
+      <h1>LP_delete_deformer_points</h1>
+      <p class="lead">Delete the selected points of a deformation curve. The chain is reconnected and the remaining curve refitted to stay close to the original shape.</p>
+    </div>
+  </header>
+  <nav>
+    <div class="wrap">
+      <a href="index.html">← Documentation</a>
+      <a href="#before">Before you start</a>
+      <a href="#how">How to use it</a>
+      <a href="#install">Installation</a>
+      <a href="#limits">Limitations</a>
+      <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_delete_deformer_points">Source &amp; download</a>
+    </div>
+  </nav>
+  <main class="wrap">
+
+    <section id="overview">
+      <h2>What it does</h2>
+      <p>Removing a point from a Harmony deformation chain by hand means deleting its <code>CurveModule</code> node, wiring the previous point to the next one, and adjusting the handles until the curve looks right again. <code>LP_delete_deformer_points</code> does it in one click: select the points you don't need, run the script, and the curve closes over the gap.</p>
+      <p><img src="assets/delete-deformer-points.gif" alt="Selecting points on the deformation curve around an arm drawing in the Camera view and deleting them with LP_delete_deformer_points."></p>
+      <div class="grid">
+        <article class="card"><h3>Curve refitted</h3><p>The handles of the next remaining point are recalculated from the original segments, so the new, longer segment follows the old outline as closely as one Bezier segment can.</p></article>
+        <article class="card"><h3>Chain reconnected</h3><p>Whatever was connected after a deleted point is linked to the node before it, and the deleted nodes are removed from the Node view.</p></article>
+        <article class="card"><h3>Multi-selection</h3><p>Select several points, on one or more curves. Neighbouring points are treated as one block and replaced by a single segment.</p></article>
+        <article class="card"><h3>Closed curves</h3><p>If the point that closes the path is deleted, the previous curve point takes over and the path stays closed.</p></article>
+      </div>
+    </section>
+
+    <section id="compat">
+      <h2>Compatibility</h2>
+      <div class="grid">
+        <article class="card"><h3>Toon Boom Harmony</h3><p>Premium — it edits deformation chains, and the Deformation toolset is not available in Advanced. Needs Harmony's Python scripting support; no extra Python packages.</p></article>
+        <article class="card"><h3>Operating system</h3><p>Developed on Windows. Not verified on macOS.</p></article>
+        <article class="card"><h3>Tool version</h3><p>1.0</p></article>
+      </div>
+    </section>
+
+    <section id="before">
+      <h2>Before you start</h2>
+      <p>You need a deformation chain that already exists. Go to the rig's setup pose, before any animation on the deformer, and select one or more <code>CurveModule</code> points in the Camera or Node view. Other selected nodes are ignored.</p>
+    </section>
+
+    <section id="how">
+      <h2>How to use it</h2>
+      <ol class="steps">
+        <li>Show the deformation chain in the Camera view, or locate it in the Node view.</li>
+        <li>Select the <code>CurveModule</code> points you want to delete.</li>
+        <li>Run <strong>LP_delete_deformer_points</strong> from its toolbar button or the Script Manager.</li>
+        <li>The points disappear and the curve is refitted. Adjust the handles if you want a different shape.</li>
+      </ol>
+    </section>
+
+    <section id="result">
+      <h2>Result</h2>
+      <p>The selected <code>CurveModule</code> nodes are deleted, the chain is connected again, and the next remaining point gets new resting and current-frame handles. The positions of the remaining points don't change. The Message Log reports how many points were deleted. The operation is normally a single undo step; if Harmony kept a node locked, a second clean-up step is added, so press <kbd>Ctrl+Z</kbd> again to go all the way back.</p>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <ol class="steps">
+        <li>Download the <a href="https://github.com/naililian/LP_Harmony_Scripts-JS-PY/tree/main/scripts/LP_delete_deformer_points"><code>scripts/LP_delete_deformer_points/</code></a> folder from the repository (2 files).</li>
+        <li>Copy both (<code>LP_delete_deformer_points.js</code>, <code>LP_delete_deformer_points.py</code>) into the same Harmony scripts folder — your global custom scripts location, or the per-user folder (<code>%APPDATA%\Toon&nbsp;Boom&nbsp;Animation\&lt;edition&gt;\&lt;NNNN&gt;-scripts</code> on Windows).</li>
+        <li>Add <code>LP_delete_deformer_points</code> to a toolbar or menu — Harmony's Script Manager view, or the <a href="customize-toolbars.html">Customize Toolbars</a> tool from this repository.</li>
+      </ol>
+    </section>
+
+    <section id="limits">
+      <h2>Limitations &amp; troubleshooting</h2>
+      <div class="grid">
+        <article class="card"><h3>Not for animated deformers</h3><p>Handles are refitted at the current frame only. Keyframes on other frames are not recalculated, so delete points before animating the deformer.</p></article>
+        <article class="card"><h3>The shape can change slightly</h3><p>One segment can't always reproduce several. The more points you delete at once, or the more the curve bends between them, the more the outline may shift.</p></article>
+        <article class="card"><h3>Nothing was deleted</h3><p>Check the Message Log. Only <code>CurveModule</code> points connected to a previous node are processed; the rest are skipped.</p></article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <h2>Changelog</h2>
+      <table>
+        <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
+        <tbody>
+          <tr><td>1.0</td><td>2026-12</td><td>First public release.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+  <footer><div class="wrap">LP Harmony Scripts · Personal tools for Toon Boom Harmony · <a href="index.html">Documentation home</a></div></footer>
+</body>
+</html>
